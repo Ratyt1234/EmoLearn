@@ -1,4 +1,4 @@
-from contextlib import asynccontextmanager
+﻿from contextlib import asynccontextmanager
 import json
 import logging
 import os
@@ -18,6 +18,8 @@ logger = logging.getLogger("feelings_named.api")
 logging.basicConfig(level=logging.INFO)
 
 MODEL_NAME = os.getenv("MODEL_NAME", "j-hartmann/emotion-english-distilroberta-base")
+# Comma-separated exact origins (e.g. https://your-app.vercel.app).
+# Optional: ALLOWED_ORIGIN_REGEX for Vercel preview domains, e.g. ^https://.*\.vercel\.app$
 ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
@@ -26,6 +28,7 @@ ALLOWED_ORIGINS = [
     ).split(",")
     if origin.strip()
 ]
+ALLOWED_ORIGIN_REGEX = os.getenv("ALLOWED_ORIGIN_REGEX", "").strip() or None
 REQUIRE_FIREBASE_AUTH = os.getenv("REQUIRE_FIREBASE_AUTH", "false").lower() == "true"
 FIREBASE_WEB_API_KEY = os.getenv("FIREBASE_WEB_API_KEY", "").strip()
 
@@ -65,7 +68,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Emotional Awareness Learning App — Emotion Analysis API",
+    title="Emotional Awareness Learning App â€” Emotion Analysis API",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -73,6 +76,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=ALLOWED_ORIGIN_REGEX,
     allow_credentials=True,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
@@ -144,6 +148,16 @@ def verify_firebase_token_if_required(authorization: Optional[str]) -> None:
         ) from exc
 
 
+@app.get("/")
+def root():
+    return {
+        "service": "EmoLearn Emotion Analysis API",
+        "status": "ok",
+        "docs": "/docs",
+        "health": "/health",
+    }
+
+
 @app.get("/health")
 def health_check():
     return {
@@ -213,3 +227,4 @@ def analyze_emotion(
             "AI emotion detection is not a medical or clinical diagnosis."
         ),
     )
+
