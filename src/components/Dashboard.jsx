@@ -19,6 +19,7 @@ import { LESSONS } from './Learn';
 import { PASSING_PERCENTAGE } from '../data/quizzes';
 import { checkInStreak, tallyEmotions, toDayKey } from '../utils/analytics';
 import { getFirstName } from '../utils/userName';
+import { AI_MODE } from '../services/emotionAiService';
 import WeeklyMoodChart from './WeeklyMoodChart';
 
 const RECOMMENDED_BY_EMOTION = {
@@ -231,7 +232,9 @@ const Dashboard = memo(function Dashboard({
           <section className="card stack-sm">
             <div className="spread">
               <div>
-                <span className="eyebrow">Private browser AI</span>
+                <span className="eyebrow">
+                  {AI_MODE === 'api' ? 'Connected backend AI' : 'Private browser AI'}
+                </span>
                 <h3 style={{ margin: 0 }}>AI Emotion Analysis</h3>
               </div>
               <span className="quick-icon" style={{ width: 34, height: 34 }}>
@@ -239,8 +242,9 @@ const Dashboard = memo(function Dashboard({
               </span>
             </div>
             <p className="muted" style={{ margin: 0, fontSize: '0.86rem' }}>
-              Describe your feelings in your own words for a real local machine-learning estimate,
-              confidence scores and gentle suggestions. No journal text leaves your device.
+              {AI_MODE === 'api'
+                ? 'Describe your feelings in your own words for a machine-learning estimate via your FastAPI backend, confidence scores and gentle suggestions.'
+                : 'Describe your feelings in your own words for a real local machine-learning estimate, confidence scores and gentle suggestions. No journal text leaves your device.'}
             </p>
             <button type="button" className="btn ghost sm" onClick={() => onNavigate('ai')}>
               Open AI Analysis <ArrowRight size={14} />

@@ -13,6 +13,7 @@ import {
   Wind,
 } from 'lucide-react';
 import { auth, isFirebaseConfigured } from './firebase';
+import { AI_MODE } from './services/emotionAiService';
 import { getFirstName } from './utils/userName';
 import AuthPage from './components/AuthPage';
 import EmoLearnLogo from './components/EmoLearnLogo';
@@ -45,7 +46,7 @@ import {
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', short: 'Home', Icon: LayoutDashboard, title: 'Dashboard', subtitle: 'Your emotional awareness overview' },
-  { id: 'ai', label: 'AI Emotion Analysis', short: 'AI', Icon: Sparkles, title: 'AI Emotion Analysis', subtitle: 'Private local machine-learning reflection' },
+  { id: 'ai', label: 'AI Emotion Analysis', short: 'AI', Icon: Sparkles, title: 'AI Emotion Analysis', subtitle: AI_MODE === 'api' ? 'Backend-connected machine-learning reflection' : 'Private local machine-learning reflection' },
   { id: 'check-in', label: 'Daily Check-in', short: 'Check-in', Icon: HeartHandshake, title: 'Daily Check-in', subtitle: 'Name and rate how you feel' },
   { id: 'learn', label: 'Learning Centre', short: 'Learn', Icon: BookOpen, title: 'Learning Centre', subtitle: 'Eight short courses with interactive quizzes' },
   { id: 'journal', label: 'My Journal', short: 'Journal', Icon: BookMarked, title: 'My Journal', subtitle: 'Private reflections saved to your account' },

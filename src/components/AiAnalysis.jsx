@@ -15,7 +15,7 @@ import { getEmotionRecommendation } from '../data/emotionRecommendations';
 import { BODY, getEmotionMeta } from '../data/emotions';
 import { INTENSITY_10, intensityLabel } from '../data/emotionUi';
 import { EXERCISES } from '../data/exercises';
-import { analyzeEmotionText, getActiveDevice } from '../services/emotionAiService';
+import { AI_MODE, analyzeEmotionText, getActiveDevice } from '../services/emotionAiService';
 
 const RECOMMENDED_EXERCISES = {
   joy: ['three-good-things', 'mindful-minute'],
@@ -119,8 +119,14 @@ export default function AiAnalysis({
   const isRecLessonDone = rec
     ? Boolean(done[rec.lessonId] || quizResults[rec.lessonId]?.passed)
     : false;
-  const deviceLabel = (result?.device || getActiveDevice()) === 'webgpu' ? 'WebGPU' : 'WASM';
-  const isDownloadingModel = analyzing && modelProgress && modelProgress.status !== 'ready';
+  const isBackend = (result?.source || AI_MODE) === 'api';
+  const deviceLabel = isBackend
+    ? 'Backend API'
+    : (result?.device || getActiveDevice()) === 'webgpu'
+      ? 'WebGPU'
+      : 'WASM';
+  const isDownloadingModel =
+    !isBackend && analyzing && modelProgress && modelProgress.status !== 'ready';
 
   return (
     <div className="stack">
@@ -134,7 +140,7 @@ export default function AiAnalysis({
         </div>
         <span className="pill-badge teal">
           <Cpu size={14} aria-hidden="true" />
-          Local browser AI · {deviceLabel}
+          {isBackend ? 'Backend API · FastAPI' : `Local browser AI · ${deviceLabel}`}
         </span>
       </div>
 
@@ -166,8 +172,9 @@ export default function AiAnalysis({
           <div className="char-hint">
             <span>
               <ShieldCheck size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-              Real local ML model (Hugging Face Transformers.js). Your words are processed on this
-              device and never sent to an external AI service.
+              {AI_MODE === 'api'
+                ? 'Connected to your FastAPI backend (with local browser AI fallback). No third-party AI API keys.'
+                : 'Real local ML model (Hugging Face Transformers.js). Your words are processed on this device and never sent to an external AI service.'}
             </span>
             <span>{text.length}/1000</span>
           </div>
@@ -178,9 +185,11 @@ export default function AiAnalysis({
             <div className="row" style={{ justifyContent: 'space-between', marginBottom: '0.35rem' }}>
               <span className="row" style={{ gap: '0.5rem', fontWeight: 600, fontSize: '0.86rem' }}>
                 <Loader2 size={16} className="spin" aria-hidden="true" />
-                {isDownloadingModel
-                  ? 'Loading local AI emotion model (first-time browser download, cached afterwards)...'
-                  : 'Analyzing emotional tone locally...'}
+                {AI_MODE === 'api'
+                  ? 'Analyzing emotional tone with your FastAPI backend...'
+                  : isDownloadingModel
+                    ? 'Loading local AI emotion model (first-time browser download, cached afterwards)...'
+                    : 'Analyzing emotional tone locally...'}
               </span>
               {typeof modelProgress?.progress === 'number' && isDownloadingModel && (
                 <span className="muted" style={{ fontSize: '0.82rem', fontWeight: 700 }}>
@@ -223,7 +232,11 @@ export default function AiAnalysis({
             {analyzing ? (
               <>
                 <Loader2 size={16} className="spin" aria-hidden="true" />
-                {isDownloadingModel ? 'Loading AI model...' : 'Analyzing locally...'}
+                {AI_MODE === 'api'
+                  ? 'Analyzing via backend...'
+                  : isDownloadingModel
+                    ? 'Loading AI model...'
+                    : 'Analyzing locally...'}
               </>
             ) : (
               <>
@@ -292,6 +305,12 @@ export default function AiAnalysis({
                   ))}
                 </div>
               </div>
+
+              {AI_MODE === 'api' && result?.source === 'local' && (
+                <p className="muted" style={{ fontSize: '0.78rem', margin: 0 }}>
+                  Backend was unavailable, so this analysis ran with local browser AI.
+                </p>
+              )}
 
               <p className="muted" style={{ fontSize: '0.78rem', margin: 0 }}>
                 {result.disclaimer}

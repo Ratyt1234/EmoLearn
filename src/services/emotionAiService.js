@@ -1,6 +1,13 @@
 import { env, pipeline } from '@huggingface/transformers';
+import { API_BASE_URL, isApiConfigured } from '../config';
+import { auth } from '../firebase';
 
 export const MODEL_ID = 'onnx-community/emotion-english-distilroberta-base-ONNX';
+
+// 'api' when VITE_API_URL is set in the frontend hosting settings; otherwise 'local'.
+export const AI_MODE = isApiConfigured ? 'api' : 'local';
+
+const API_TIMEOUT_MS = 60000;
 
 export const VALID_EMOTIONS = {
   anger: 'Anger',
@@ -93,6 +100,7 @@ export function isModelLoaded() {
 }
 
 export function getActiveDevice() {
+  if (AI_MODE === 'api') return 'api';
   return activeDevice;
 }
 
@@ -141,11 +149,120 @@ function normalizeOutput(output) {
     .sort((a, b) => b.confidence - a.confidence);
 }
 
+function normalizeApiOutput(data) {
+  const emotion = String(data?.emotion || '').trim().toLowerCase();
+  if (!VALID_EMOTIONS[emotion]) return null;
+
+  const scores = Array.isArray(data?.scores)
+    ? data.scores
+        .map((item) => {
+          const key = String(item?.emotion || '').trim().toLowerCase();
+          if (!VALID_EMOTIONS[key]) return null;
+          return {
+            emotion: key,
+            label: VALID_EMOTIONS[key],
+            confidence: Number((Number(item?.confidence) || 0).toFixed(1)),
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.confidence - a.confidence)
+    : [];
+
+  if (!scores.length) return null;
+
+  const rawConfidence = Number(data?.confidence);
+  const confidence = Number.isFinite(rawConfidence)
+    ? Number(rawConfidence.toFixed(1))
+    : scores[0].confidence;
+
+  return {
+    emotion,
+    label: VALID_EMOTIONS[emotion],
+    confidence,
+    isUncertain: confidence < 40,
+    scores,
+    disclaimer:
+      typeof data?.disclaimer === 'string' && data.disclaimer.trim()
+        ? data.disclaimer
+        : DISCLAIMER,
+  };
+}
+
+async function getAuthorizationHeader() {
+  // Optional: if REQUIRE_FIREBASE_AUTH=true on the backend, the signed-in user's
+  // ID token is sent automatically with zero extra frontend configuration.
+  try {
+    const token = await auth?.currentUser?.getIdToken?.();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
+
+async function analyzeWithApi(text) {
+  const controller = new AbortController();
+  const timer =
+    typeof setTimeout === 'function'
+      ? setTimeout(() => controller.abort(), API_TIMEOUT_MS)
+      : null;
+
+  try {
+    const headers = {
+      'Content-Type': 'application/json',
+      ...(await getAuthorizationHeader()),
+    };
+    const response = await fetch(`${API_BASE_URL}/api/analyze-emotion`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ text }),
+      credentials: 'omit',
+      signal: controller.signal,
+    });
+
+    const contentType = response.headers.get('content-type') || '';
+    const body = contentType.includes('application/json')
+      ? await response.json().catch(() => null)
+      : null;
+
+    if (!response.ok) {
+      throw new Error(
+        (typeof body?.detail === 'string' && body.detail) ||
+          `Backend API responded with status ${response.status}.`
+      );
+    }
+
+    const normalized = normalizeApiOutput(body);
+    if (!normalized) {
+      throw new Error('The backend returned an unexpected response format.');
+    }
+
+    return { ...normalized, device: 'api', modelId: API_BASE_URL, source: 'api' };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export async function analyzeEmotionText(text, { onProgress } = {}) {
   const trimmed = typeof text === 'string' ? text.trim() : '';
 
   if (trimmed.length < 2 || trimmed.length > 1500) {
     throw new Error('Please write between 2 and 1500 characters describing how you feel.');
+  }
+
+  // When VITE_API_URL is configured, use the deployed FastAPI backend first.
+  // If it is unreachable (e.g. free-tier spin-down), fall back to local browser AI.
+  if (AI_MODE === 'api') {
+    notifyProgress({ status: 'api-request', progress: 35, device: 'api' });
+    try {
+      return await analyzeWithApi(trimmed);
+    } catch (error) {
+      // Never log user journal text
+      console.warn(
+        'Backend emotion analysis unavailable; falling back to local browser AI:',
+        error?.name || 'Error'
+      );
+      notifyProgress({ status: 'fallback', progress: 0, device: 'wasm' });
+    }
   }
 
   // Serialize inference calls so simultaneous requests never collide or re-download the model
@@ -169,6 +286,7 @@ export async function analyzeEmotionText(text, { onProgress } = {}) {
         modelId: MODEL_ID,
         scores,
         disclaimer: DISCLAIMER,
+        source: 'local',
       };
     } catch (error) {
       // Never log user journal text
@@ -182,6 +300,11 @@ export async function analyzeEmotionText(text, { onProgress } = {}) {
       }
       if (msg.includes('between 2 and 1500')) {
         throw error;
+      }
+      if (AI_MODE === 'api') {
+        throw new Error(
+          'The backend AI and the local browser model are both unavailable right now. Please check your connection and try again.'
+        );
       }
       throw new Error(
         'Unable to load or run the local emotion model right now. Please check your connection and try again.'

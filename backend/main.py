@@ -18,17 +18,19 @@ logger = logging.getLogger("feelings_named.api")
 logging.basicConfig(level=logging.INFO)
 
 MODEL_NAME = os.getenv("MODEL_NAME", "j-hartmann/emotion-english-distilroberta-base")
-# Comma-separated exact origins (e.g. https://your-app.vercel.app).
-# Optional: ALLOWED_ORIGIN_REGEX for Vercel preview domains, e.g. ^https://.*\.vercel\.app$
+# Comma-separated exact origins for local development or custom frontend domains.
+# Production default automatically allows any Netlify frontend (https://<site>.netlify.app),
+# so the deployed frontend works without requiring a second backend configuration step.
+# To lock down to one exact origin, set ALLOWED_ORIGINS to that URL and ALLOWED_ORIGIN_REGEX= (empty).
 ALLOWED_ORIGINS = [
     origin.strip()
-    for origin in os.getenv(
-        "ALLOWED_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173",
-    ).split(",")
+    for origin in os.getenv("ALLOWED_ORIGINS", "").split(",")
     if origin.strip()
 ]
-ALLOWED_ORIGIN_REGEX = os.getenv("ALLOWED_ORIGIN_REGEX", "").strip() or None
+DEFAULT_ALLOWED_ORIGIN_REGEX = r"^https://[a-z0-9-]+\.netlify\.app$"
+ALLOWED_ORIGIN_REGEX = os.getenv(
+    "ALLOWED_ORIGIN_REGEX", DEFAULT_ALLOWED_ORIGIN_REGEX
+).strip() or None
 REQUIRE_FIREBASE_AUTH = os.getenv("REQUIRE_FIREBASE_AUTH", "false").lower() == "true"
 FIREBASE_WEB_API_KEY = os.getenv("FIREBASE_WEB_API_KEY", "").strip()
 
@@ -77,7 +79,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_origin_regex=ALLOWED_ORIGIN_REGEX,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )

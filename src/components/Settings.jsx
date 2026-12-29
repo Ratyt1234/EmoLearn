@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { updateProfile } from 'firebase/auth';
 import { auth } from '../firebase';
+import { AI_MODE } from '../services/emotionAiService';
 import { getFirstName } from '../utils/userName';
 
 const NOTIFY_KEY = 'eala-notifications';
@@ -220,7 +221,11 @@ export default function Settings({
 
             <ul className="ai-strategies" style={{ marginTop: 0 }}>
               <li>Check-ins, journal notes, lesson progress and quiz scores live in your own Firestore path (<code>users/{user?.uid}</code>) and require your account to read or write.</li>
-              <li>AI emotion analysis runs locally in your browser via Hugging Face Transformers.js. Your journal text is never sent to a third-party AI API.</li>
+              <li>
+                {AI_MODE === 'api'
+                  ? 'AI emotion analysis uses your configured FastAPI backend (with local browser AI fallback via Hugging Face Transformers.js). No third-party AI API keys are used.'
+                  : 'AI emotion analysis runs locally in your browser via Hugging Face Transformers.js. Your journal text is never sent to a third-party AI API.'}
+              </li>
               <li>A cached copy of your own data may be stored in this browser to keep the app responsive offline. Logging out clears that cache.</li>
             </ul>
 

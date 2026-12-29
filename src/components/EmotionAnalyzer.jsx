@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { getEmotionRecommendation } from '../data/emotionRecommendations';
 import { INTENSITY } from '../data/emotions';
-import { analyzeEmotionText, getActiveDevice } from '../services/emotionAiService';
+import { AI_MODE, analyzeEmotionText, getActiveDevice } from '../services/emotionAiService';
 
 function suggestIntensity(emotion, confidence) {
   if (emotion === 'neutral') return 2;
@@ -99,9 +99,14 @@ export default function EmotionAnalyzer({
   const isRecLessonDone = rec
     ? Boolean(done[rec.lessonId] || quizResults[rec.lessonId]?.passed)
     : false;
-  const deviceLabel = (result?.device || getActiveDevice()) === 'webgpu' ? 'WebGPU' : 'WASM';
+  const isBackend = (result?.source || AI_MODE) === 'api';
+  const deviceLabel = isBackend
+    ? 'Backend API'
+    : (result?.device || getActiveDevice()) === 'webgpu'
+      ? 'WebGPU'
+      : 'WASM';
   const isDownloadingModel =
-    analyzing && modelProgress && modelProgress.status !== 'ready';
+    !isBackend && analyzing && modelProgress && modelProgress.status !== 'ready';
 
   return (
     <section className="card stack" aria-label="AI Emotion Analysis">
@@ -109,14 +114,14 @@ export default function EmotionAnalyzer({
         <div>
           <h2 style={{ marginBottom: '0.15rem' }}>AI Emotion Analysis</h2>
           <p className="muted" style={{ margin: 0, fontSize: '0.9rem' }}>
-            Describe how you feel in your own words. Analysis runs locally in your browser using
-            Hugging Face Transformers.js — private, free, and without sending journal text to a
-            paid API.
+            {AI_MODE === 'api'
+              ? 'Describe how you feel in your own words. Analysis uses your connected FastAPI backend, with automatic local browser AI fallback — no paid AI API keys.'
+              : 'Describe how you feel in your own words. Analysis runs locally in your browser using Hugging Face Transformers.js — private, free, and without sending journal text to a paid API.'}
           </p>
         </div>
         <span className="pill-badge teal">
           <Cpu size={14} aria-hidden="true" />
-          7 emotions · Browser AI ({deviceLabel})
+          7 emotions · {isBackend ? 'Backend API' : `Browser AI (${deviceLabel})`}
         </span>
       </div>
 
@@ -137,7 +142,9 @@ export default function EmotionAnalyzer({
           <div className="char-hint">
             <span>
               <ShieldCheck size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-              Runs locally in your browser · text never leaves your device for AI inference
+              {AI_MODE === 'api'
+                ? 'Sent to your configured FastAPI backend for AI inference · no third-party AI API keys'
+                : 'Runs locally in your browser · text never leaves your device for AI inference'}
             </span>
             <span>{text.length}/1000</span>
           </div>
@@ -148,9 +155,11 @@ export default function EmotionAnalyzer({
           <div className="ai-progress-box rise" role="status" aria-live="polite">
             <div className="row" style={{ justifyContent: 'space-between', marginBottom: '0.35rem' }}>
               <span style={{ fontWeight: 600, fontSize: '0.86rem' }}>
-                {isDownloadingModel
-                  ? 'Loading local AI emotion model (first-time browser download, cached afterwards)...'
-                  : 'Analyzing emotional tone locally...'}
+                {AI_MODE === 'api'
+                  ? 'Analyzing emotional tone with your FastAPI backend...'
+                  : isDownloadingModel
+                    ? 'Loading local AI emotion model (first-time browser download, cached afterwards)...'
+                    : 'Analyzing emotional tone locally...'}
               </span>
               {typeof modelProgress?.progress === 'number' && isDownloadingModel && (
                 <span className="muted" style={{ fontSize: '0.82rem', fontWeight: 700 }}>
@@ -193,7 +202,11 @@ export default function EmotionAnalyzer({
             {analyzing ? (
               <>
                 <Loader2 size={16} className="spin" aria-hidden="true" />
-                {isDownloadingModel ? 'Loading AI model...' : 'Analyzing locally...'}
+                {AI_MODE === 'api'
+                  ? 'Analyzing via backend...'
+                  : isDownloadingModel
+                    ? 'Loading AI model...'
+                    : 'Analyzing locally...'}
               </>
             ) : (
               <>
@@ -256,6 +269,12 @@ export default function EmotionAnalyzer({
                 </div>
               ))}
             </div>
+
+            {AI_MODE === 'api' && result?.source === 'local' && (
+              <p className="muted" style={{ fontSize: '0.78rem', margin: '0.55rem 0 0' }}>
+                Backend was unavailable, so this analysis ran with local browser AI.
+              </p>
+            )}
 
             <p className="muted" style={{ fontSize: '0.78rem', margin: '0.75rem 0 0' }}>
               {result.disclaimer}

@@ -1,0 +1,19 @@
+# Render Blueprint for the EmoLearn FastAPI backend.
+# Deploy via Render Dashboard -> New -> Blueprint -> connect the EmoLearn GitHub repo.
+# No secrets or payment details are required for the Free plan.
+services:
+  - type: web
+    name: emolearn-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: MODEL_NAME
+        value: j-hartmann/emotion-english-distilroberta-base
+      - key: ALLOWED_ORIGIN_REGEX
+        value: '^https://[a-z0-9-]+\.netlify\.app$'
+      - key: REQUIRE_FIREBASE_AUTH
+        value: 'false'
