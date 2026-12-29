@@ -1,0 +1,948 @@
+/* ============================================================
+   EmoLearn — Cinematic Dark Login & Brand Logo Styles
+   Lightweight GPU-composited CSS animations only
+   ============================================================ */
+
+/* ---------- Reusable Glowing Logo ---------- */
+.emolearn-logo {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 28%;
+  line-height: 0;
+}
+
+.emolearn-logo svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.emolearn-logo.is-glowing .emolearn-logo-halo {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(168, 85, 247, 0.36) 0%,
+    rgba(59, 130, 246, 0.24) 38%,
+    rgba(34, 211, 238, 0.14) 62%,
+    rgba(8, 9, 13, 0) 78%
+  );
+  filter: blur(14px);
+  animation: emoHaloPulse 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.emolearn-logo.is-glowing .emolearn-core-dot {
+  animation: emoDotPulse 3.2s ease-in-out infinite;
+  transform-origin: 32px 30.5px;
+}
+
+@keyframes emoHaloPulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes emoDotPulse {
+  0%, 100% {
+    opacity: 0.8;
+    filter: drop-shadow(0 0 2px rgba(34, 211, 238, 0.55));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.95));
+  }
+}
+
+/* ---------- Full-Screen Cinematic Dark Loading Screen ---------- */
+.emo-boot-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 42%, rgba(99, 102, 241, 0.16), transparent 68%),
+    radial-gradient(ellipse 40% 35% at 62% 58%, rgba(34, 211, 238, 0.1), transparent 70%),
+    #08090D;
+  color: #F4F5F9;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.emo-boot-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.95rem;
+  text-align: center;
+}
+
+.emo-boot-brand {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #F5F6FA;
+}
+
+.emo-boot-text {
+  margin: 0;
+  font-size: 0.88rem;
+  color: rgba(203, 213, 225, 0.72);
+}
+
+.emo-boot-track {
+  width: 140px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  position: relative;
+}
+
+.emo-boot-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #A855F7, #3B82F6, #22D3EE);
+  animation: emoBootSlide 1.35s ease-in-out infinite;
+}
+
+@keyframes emoBootSlide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(240%); }
+}
+
+/* ---------- Auth Page Viewport ---------- */
+.emo-auth {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  background: #08090D;
+  color: #F5F6FA;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: clamp(1.75rem, 4vh, 3rem) 1.25rem;
+  isolation: isolate;
+}
+
+/* Ambient multi-tone aurora background */
+.emo-auth-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.emo-aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(115px);
+  opacity: 0.56;
+  will-change: transform, opacity;
+}
+
+.emo-aurora-purple {
+  width: min(62vw, 780px);
+  height: min(62vw, 780px);
+  top: -22%;
+  left: -10%;
+  background: radial-gradient(circle, rgba(147, 51, 234, 0.52) 0%, rgba(147, 51, 234, 0) 70%);
+  animation: emoDriftA 18s ease-in-out infinite alternate;
+}
+
+.emo-aurora-blue {
+  width: min(58vw, 720px);
+  height: min(58vw, 720px);
+  bottom: -24%;
+  left: 24%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.46) 0%, rgba(37, 99, 235, 0) 70%);
+  animation: emoDriftB 21s ease-in-out infinite alternate;
+}
+
+.emo-aurora-cyan {
+  width: min(56vw, 680px);
+  height: min(56vw, 680px);
+  top: -12%;
+  right: -10%;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.42) 0%, rgba(6, 182, 212, 0) 70%);
+  animation: emoDriftC 19s ease-in-out infinite alternate;
+}
+
+.emo-auth-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 68% 64% at 50% 48%, rgba(0, 0, 0, 0.72), transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 64% at 50% 48%, rgba(0, 0, 0, 0.72), transparent 82%);
+}
+
+.emo-auth-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 52% at 50% 50%, rgba(8, 9, 13, 0.88) 0%, rgba(8, 9, 13, 0.42) 60%, rgba(8, 9, 13, 0.74) 100%);
+}
+
+@keyframes emoDriftA {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(5%, 7%, 0) scale(1.08); }
+}
+@keyframes emoDriftB {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-4%, -6%, 0) scale(1.1); }
+}
+@keyframes emoDriftC {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-5%, 6%, 0) scale(1.06); }
+}
+
+/* ---------- Floating Tilted Image Cards ---------- */
+.emo-cards-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.emo-float-card {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #10131E;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 28px 68px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(139, 92, 246, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transform-origin: center center;
+  will-change: transform;
+  transition:
+    border-color 0.35s var(--ease),
+    box-shadow 0.35s var(--ease),
+    filter 0.35s var(--ease),
+    opacity 0.35s var(--ease);
+}
+
+.emo-float-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    160deg,
+    rgba(168, 85, 247, 0.12) 0%,
+    rgba(59, 130, 246, 0.04) 45%,
+    rgba(8, 9, 13, 0.42) 100%
+  );
+  pointer-events: none;
+}
+
+.emo-float-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.02);
+  transition: transform 0.65s var(--ease), filter 0.45s var(--ease);
+}
+
+.emo-float-card:hover {
+  border-color: rgba(34, 211, 238, 0.38);
+  box-shadow:
+    0 34px 80px rgba(0, 0, 0, 0.78),
+    0 0 38px rgba(99, 102, 241, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  opacity: 1 !important;
+  filter: none !important;
+  z-index: 3;
+}
+
+.emo-float-card:hover img {
+  transform: scale(1.06);
+}
+
+/* Individual card placement, tilt, size, depth, and float cadence */
+.emo-card-1 {
+  width: clamp(148px, 13.8vw, 212px);
+  aspect-ratio: 3 / 4;
+  top: 7%;
+  left: clamp(2.5%, 4.8vw, 7%);
+  opacity: 0.88;
+  --tilt: -9deg;
+  animation: emoFloatY1 9.5s ease-in-out infinite;
+}
+
+.emo-card-2 {
+  width: clamp(162px, 15.2vw, 232px);
+  aspect-ratio: 3 / 4;
+  top: 38%;
+  left: clamp(-1%, 1.2vw, 3.5%);
+  opacity: 0.94;
+  --tilt: 6deg;
+  animation: emoFloatY2 11s ease-in-out -2.4s infinite;
+}
+
+.emo-card-3 {
+  width: clamp(168px, 15.8vw, 242px);
+  aspect-ratio: 4 / 3;
+  bottom: 7%;
+  left: clamp(4.5%, 9vw, 13%);
+  opacity: 0.8;
+  --tilt: -6deg;
+  filter: saturate(0.95);
+  animation: emoFloatY3 10.4s ease-in-out -4.1s infinite;
+}
+
+.emo-card-4 {
+  width: clamp(152px, 14.2vw, 218px);
+  aspect-ratio: 3 / 4;
+  top: 6.5%;
+  right: clamp(2.5%, 5vw, 7.5%);
+  opacity: 0.88;
+  --tilt: 8.5deg;
+  animation: emoFloatY2 10.2s ease-in-out -1.5s infinite;
+}
+
+.emo-card-5 {
+  width: clamp(178px, 16.5vw, 254px);
+  aspect-ratio: 4 / 3;
+  top: 40%;
+  right: clamp(-1.2%, 1.4vw, 3.8%);
+  opacity: 0.94;
+  --tilt: -6.5deg;
+  animation: emoFloatY1 11.8s ease-in-out -3.8s infinite;
+}
+
+.emo-card-6 {
+  width: clamp(148px, 13.8vw, 210px);
+  aspect-ratio: 3 / 4;
+  bottom: 6.5%;
+  right: clamp(4.5%, 9.5vw, 13.5%);
+  opacity: 0.8;
+  --tilt: 7deg;
+  animation: emoFloatY3 9.8s ease-in-out -5.2s infinite;
+}
+
+@keyframes emoFloatY1 {
+  0%, 100% { transform: translate3d(0, 0px, 0) rotate(var(--tilt)); }
+  50% { transform: translate3d(0, -14px, 0) rotate(calc(var(--tilt) + 1.4deg)); }
+}
+
+@keyframes emoFloatY2 {
+  0%, 100% { transform: translate3d(0, 0px, 0) rotate(var(--tilt)); }
+  50% { transform: translate3d(0, 12px, 0) rotate(calc(var(--tilt) - 1.2deg)); }
+}
+
+@keyframes emoFloatY3 {
+  0%, 100% { transform: translate3d(0, 0px, 0) rotate(var(--tilt)); }
+  50% { transform: translate3d(0, -10px, 0) rotate(calc(var(--tilt) - 1.3deg)); }
+}
+
+/* ---------- Central Login Column ---------- */
+.emo-auth-center {
+  position: relative;
+  z-index: 4;
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: emoReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes emoReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.emo-brand-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.85rem;
+}
+
+.emo-auth-center.is-email-view .emo-brand-stack {
+  gap: 0.55rem;
+  margin-bottom: 0.85rem;
+}
+
+.emo-auth-center.is-email-view .emo-hero-heading {
+  font-size: clamp(1.55rem, 2.5vw, 1.95rem);
+  max-width: none;
+  margin-bottom: 1.15rem;
+}
+
+.emo-brand-wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.emo-brand-title {
+  font-family: var(--display);
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+}
+
+.emo-brand-tagline {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, #C4B5FD 0%, #93C5FD 52%, #67E8F9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.emo-hero-heading {
+  font-family: var(--display);
+  font-size: clamp(2.15rem, 4.4vw, 3.15rem);
+  font-weight: 800;
+  line-height: 1.09;
+  letter-spacing: -0.038em;
+  color: #FFFFFF;
+  margin: 0 0 0.85rem;
+  max-width: 14ch;
+  text-wrap: balance;
+}
+
+.emo-hero-desc {
+  margin: 0 0 2.05rem;
+  max-width: 39ch;
+  font-size: 0.98rem;
+  line-height: 1.62;
+  color: rgba(214, 220, 235, 0.74);
+  text-wrap: pretty;
+}
+
+/* ---------- Primary Rounded Auth Buttons ---------- */
+.emo-auth-actions {
+  width: min(360px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  animation: emoPanelIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.emo-pill-btn {
+  position: relative;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 999px;
+  padding: 0.78rem 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    transform 0.24s var(--ease),
+    box-shadow 0.24s var(--ease),
+    background-color 0.24s var(--ease),
+    border-color 0.24s var(--ease),
+    color 0.24s var(--ease);
+}
+
+.emo-pill-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.emo-pill-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.emo-pill-btn:focus-visible {
+  outline: 2px solid #22D3EE;
+  outline-offset: 3px;
+}
+
+/* Primary white-glass Google button */
+.emo-btn-google {
+  background: #F6F7FB;
+  color: #090B12;
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.emo-btn-google:hover:not(:disabled) {
+  background: #FFFFFF;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.5),
+    0 0 28px rgba(147, 197, 253, 0.28);
+}
+
+/* Secondary dark-glass Email button */
+.emo-btn-email {
+  background: rgba(19, 22, 35, 0.78);
+  color: #F4F5FA;
+  border-color: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.emo-btn-email:hover:not(:disabled) {
+  background: rgba(28, 32, 50, 0.92);
+  border-color: rgba(139, 92, 246, 0.52);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.48),
+    0 0 26px rgba(139, 92, 246, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Gradient submit button inside email view */
+.emo-btn-gradient {
+  background: linear-gradient(100deg, #8B5CF6 0%, #3B82F6 54%, #06B6D4 100%);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 12px 30px rgba(59, 130, 246, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.emo-btn-gradient:hover:not(:disabled) {
+  box-shadow:
+    0 16px 38px rgba(59, 130, 246, 0.42),
+    0 0 26px rgba(34, 211, 238, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+/* Inline secondary micro-links */
+.emo-auth-meta-links {
+  margin: 1.25rem 0 0;
+  font-size: 0.85rem;
+  color: rgba(190, 198, 218, 0.72);
+}
+
+.emo-text-link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: #E6EBF8;
+  font-weight: 600;
+  font-size: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(147, 197, 253, 0.45);
+  transition: color 0.2s var(--ease), text-decoration-color 0.2s var(--ease);
+}
+
+.emo-text-link:hover:not(:disabled) {
+  color: #67E8F9;
+  text-decoration-color: #67E8F9;
+}
+
+.emo-text-link:focus-visible {
+  outline: 2px solid #22D3EE;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- Expandable Email Auth Glass Card ---------- */
+.emo-email-card {
+  width: min(410px, 100%);
+  text-align: left;
+  background: rgba(13, 16, 26, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 26px;
+  padding: 1.25rem 1.35rem 1.2rem;
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+  box-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(139, 92, 246, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  animation: emoPanelIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes emoPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.emo-email-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+
+.emo-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: none;
+  background: transparent;
+  color: rgba(203, 213, 225, 0.78);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.3rem 0.5rem 0.3rem 0.25rem;
+  border-radius: 8px;
+}
+
+.emo-back-btn:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.emo-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+  padding: 0.24rem;
+  margin-bottom: 0.95rem;
+}
+
+.emo-mode-tabs button {
+  border: none;
+  background: transparent;
+  color: rgba(203, 213, 225, 0.72);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.46rem 0.75rem;
+  border-radius: 999px;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.emo-mode-tabs button[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.emo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.emo-form label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: rgba(226, 232, 240, 0.86);
+  margin-bottom: 0.32rem;
+}
+
+.emo-input {
+  width: 100%;
+  padding: 0.74rem 0.95rem;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(7, 9, 15, 0.72);
+  color: #F8FAFC;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+
+.emo-input::placeholder {
+  color: rgba(148, 163, 184, 0.55);
+}
+
+.emo-input:focus {
+  outline: none;
+  border-color: rgba(56, 189, 248, 0.65);
+  background: rgba(9, 12, 20, 0.9);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+}
+
+.emo-pw-wrap {
+  position: relative;
+}
+
+.emo-pw-wrap .emo-input {
+  padding-right: 2.8rem;
+}
+
+.emo-pw-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: rgba(148, 163, 184, 0.82);
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+}
+
+.emo-pw-toggle:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.emo-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.32rem;
+}
+
+.emo-label-row label {
+  margin-bottom: 0;
+}
+
+.emo-forgot-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #7DD3FC;
+  cursor: pointer;
+}
+
+.emo-forgot-btn:hover:not(:disabled) {
+  color: #A5F3FC;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.emo-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.95rem 0 0.85rem;
+  font-size: 0.74rem;
+  color: rgba(148, 163, 184, 0.65);
+}
+
+.emo-divider::before,
+.emo-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.emo-email-card .emo-btn-google {
+  min-height: 46px;
+  font-size: 0.89rem;
+}
+
+.emo-email-card .emo-btn-gradient {
+  min-height: 48px;
+  margin-top: 0.15rem;
+}
+
+/* ---------- Alerts & Notices ---------- */
+.emo-banner {
+  width: 100%;
+  padding: 0.74rem 0.95rem;
+  border-radius: 13px;
+  font-size: 0.83rem;
+  line-height: 1.48;
+  text-align: left;
+}
+
+.emo-banner code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  padding: 0.08rem 0.3rem;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.emo-banner-error {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #FECACA;
+}
+
+.emo-banner-notice {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #BAE6FD;
+}
+
+.emo-top-notices {
+  width: min(390px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1.15rem;
+}
+
+/* ---------- Bottom Subtle Footnote ---------- */
+.emo-auth-footer {
+  position: relative;
+  z-index: 4;
+  margin-top: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  font-size: 0.76rem;
+  color: rgba(148, 163, 184, 0.62);
+  text-align: center;
+  max-width: 60ch;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1180px) {
+  .emo-card-1 { left: 1.5%; opacity: 0.62; }
+  .emo-card-2 { left: -3%; opacity: 0.68; }
+  .emo-card-3 { left: 3%; opacity: 0.56; }
+  .emo-card-4 { right: 1.5%; opacity: 0.62; }
+  .emo-card-5 { right: -3%; opacity: 0.68; }
+  .emo-card-6 { right: 3%; opacity: 0.56; }
+}
+
+@media (max-width: 920px) {
+  .emo-card-1 { width: 132px; top: 3%; left: -16px; opacity: 0.44; filter: blur(1px); }
+  .emo-card-2 { width: 136px; top: 39%; left: -46px; opacity: 0.34; filter: blur(1.5px); }
+  .emo-card-3 { width: 146px; bottom: 3%; left: -24px; opacity: 0.4; filter: blur(1px); }
+  .emo-card-4 { width: 132px; top: 3%; right: -16px; opacity: 0.44; filter: blur(1px); }
+  .emo-card-5 { width: 148px; top: 41%; right: -48px; opacity: 0.34; filter: blur(1.5px); }
+  .emo-card-6 { width: 130px; bottom: 3%; right: -22px; opacity: 0.4; filter: blur(1px); }
+}
+
+@media (max-width: 600px) {
+  .emo-auth {
+    padding: 2rem 1.15rem 1.65rem;
+    justify-content: center;
+  }
+
+  .emo-card-2,
+  .emo-card-5 {
+    display: none;
+  }
+
+  .emo-card-1 {
+    width: 108px;
+    top: -18px;
+    left: -26px;
+    opacity: 0.38;
+    filter: blur(0.6px);
+  }
+
+  .emo-card-4 {
+    width: 112px;
+    top: -14px;
+    right: -28px;
+    opacity: 0.38;
+    filter: blur(0.6px);
+  }
+
+  .emo-card-3 {
+    width: 124px;
+    bottom: -22px;
+    left: -24px;
+    opacity: 0.32;
+    filter: blur(0.8px);
+  }
+
+  .emo-card-6 {
+    width: 106px;
+    bottom: -18px;
+    right: -22px;
+    opacity: 0.32;
+    filter: blur(0.8px);
+  }
+
+  .emo-hero-heading {
+    font-size: clamp(1.95rem, 9vw, 2.55rem);
+  }
+
+  .emo-hero-desc {
+    font-size: 0.93rem;
+    margin-bottom: 1.7rem;
+  }
+
+  .emo-brand-stack {
+    margin-bottom: 1.45rem;
+  }
+
+  .emo-email-card {
+    padding: 1.25rem 1.15rem 1.2rem;
+    border-radius: 22px;
+  }
+
+  .emo-auth-footer {
+    margin-top: 1.75rem;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-height: 700px) and (min-width: 601px) {
+  .emo-brand-stack {
+    margin-bottom: 1.15rem;
+  }
+  .emo-hero-desc {
+    margin-bottom: 1.4rem;
+  }
+  .emo-auth-footer {
+    margin-top: 1.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emo-aurora,
+  .emo-float-card,
+  .emolearn-logo.is-glowing .emolearn-logo-halo,
+  .emolearn-logo.is-glowing .emolearn-core-dot,
+  .emo-boot-track::after,
+  .emo-auth-center,
+  .emo-auth-actions,
+  .emo-email-card {
+    animation: none !important;
+  }
+}
